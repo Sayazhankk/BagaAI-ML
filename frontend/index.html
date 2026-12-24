@@ -238,27 +238,93 @@ h2{letter-spacing:-.015em;line-height:1.25}
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgf" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".010 .022" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lgw" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .013" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="9s" repeatCount="indefinite" values=".006 .013;.010 .009;.006 .013"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/></filter></svg><nav id="nav"></nav><main id="app"><section id="home"><div class="hp"></div><div class="hv"></div><div class="lqw" role="img" aria-label="Baga.AI"><canvas id="lq"></canvas></div></section><div id="secs"></div></main>
 <script>
-/* ---------- DATA LAYER: replace each function body with fetch('/api/...') when the backend is ready ---------- */
-const REG=['Almaty','Astana','Shymkent','Karaganda','Aktobe','Atyrau','Pavlodar','Kostanay','Oral','Turkistan'];
-const PROD=[['Bread (loaf)',180,.06,15],['Milk (L)',420,.08,8],['Beef (kg)',3100,.12,3],['Sunflower oil (L)',1100,.09,1],['Potatoes (kg)',330,.14,6],['Eggs (10)',900,.10,3]]; // name, price Dec-2026, growth, qty/person/month
+/* ---------- DATA LAYER: live FastAPI /v2/overview with graceful offline fallback ---------- */
+const FALLBACK_REG=['Almaty','Astana','Shymkent','Karaganda','Aktobe','Atyrau','Pavlodar','Kostanay','Oral','Turkistan'];
+const FALLBACK_PROD=[['Bread (loaf)',180,.06,15],['Milk (L)',420,.08,8],['Beef (kg)',3100,.12,3],['Sunflower oil (L)',1100,.09,1],['Potatoes (kg)',330,.14,6],['Eggs (10)',900,.10,3]];
+let REG=[...FALLBACK_REG],PROD=FALLBACK_PROD.map(x=>[...x]),LIVE=false,V2=null,FC_MAP={},RISK_MAP={},HIST_MAP={},LAST_DATE='2026-12-15';
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const hs=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h/9973};
-const growth=(r,p)=>PROD[p][2]+(hs(r+p)-.5)*.08;
+const growth=(r,p)=>{if(LIVE){const key=r+'|'+PROD[p][4];const v=RISK_MAP[key];return v!=null?v:0}return PROD[p][2]+(hs(r+p)-.5)*.08};
 const level=g=>g<.05?['Low','var(--lo)','No action needed']:g<.10?['Moderate','var(--md)','Monitor monthly']:g<.15?['High','var(--hi)','Plan a budget increase']:['Critical','var(--cr)','Alert: intervention needed'];
 const fmt=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ')+' ₸',pc=g=>(g>=0?'+':'')+(g*100).toFixed(1)+'%';
+const clampW=v=>Math.max(0,Math.min(100,Number.isFinite(v)?v:0));
+const GROUP_LABELS={price_history:'Price history',spatial_regional:'Regional spread',seasonality:'Seasonality',macro_fx:'Macro & USD/KZT',world_bank:'World Bank commodities',categorical:'City / Product'};
+function interp(anchors,x){for(let i=0;i<anchors.length-1;i++){const [x0,y0]=anchors[i],[x1,y1]=anchors[i+1];if(x<=x1){const t=(x-x0)/(x1-x0||1);return y0+t*(y1-y0)}}return anchors[anchors.length-1][1]}
+function hydrateLive(data){
+  V2=data;LIVE=true;LAST_DATE=data.last_date||'2026-12-15';
+  const regs=[...new Set(data.regional_risk.map(x=>x.city_en))].sort();
+  REG=regs;
+  FC_MAP={};RISK_MAP={};HIST_MAP=data.monthly_prices||{};
+  const prodMeta={};
+  for(const row of data.forecast){
+    const key=row.city_en+'|'+row.product_en;
+    if(!FC_MAP[key])FC_MAP[key]=[];
+    FC_MAP[key].push(row);
+    if(row.horizon===52){
+      RISK_MAP[key]=(row.p50/row.price_now)-1;
+      if(!prodMeta[row.product_en])prodMeta[row.product_en]={en:row.product_en,kz:row.product,unit:row.unit,prices:[],growths:[]};
+      prodMeta[row.product_en].prices.push(row.price_now);
+      prodMeta[row.product_en].growths.push((row.p50/row.price_now)-1);
+    }
+  }
+  const basket=data.default_basket||{};
+  const avg=a=>a.reduce((s,v)=>s+v,0)/(a.length||1);
+  PROD=Object.values(prodMeta).sort((a,b)=>a.en.localeCompare(b.en)).map(m=>[
+    m.en+' ('+m.unit+')',avg(m.prices),avg(m.growths),(basket[m.kz]||2)/4,m.en,m.kz
+  ]);
+  if(!REG.includes(S.r))S.r=REG[0];
+  if(S.p>=PROD.length)S.p=0;
+  if(S.rr!=='All'&&!REG.includes(S.rr))S.rr='All';
+}
 const api={
- forecast(r,p){const last=PROD[p][1]*(.85+hs(r)*.35),g=growth(r,p),ph=hs(PROD[p][0])*6;
+ forecast(r,p){
+  if(LIVE){
+    const meta=PROD[p],key=r+'|'+meta[4],rows=(FC_MAP[key]||[]).slice().sort((a,b)=>a.horizon-b.horizon);
+    if(rows.length){
+      const last=rows[0].price_now;
+      const rawH=(HIST_MAP[key]||[]).slice();
+      const hist=[];let prev=last;
+      for(let i=0;i<36;i++){const v=rawH[i];prev=v!=null&&Number.isFinite(v)?v:prev;hist.push(prev)}
+      const a50=[[0,last]],a10=[[0,last]],a90=[[0,last]];
+      for(const x of rows){const m=x.horizon*12/52;a50.push([m,x.p50]);a10.push([m,x.p10]);a90.push([m,x.p90])}
+      const f=[],b80=[],b95=[];
+      for(let m=0;m<=12;m++){
+        const p50=interp(a50,m),lo=Math.max(1,interp(a10,m)),hi=Math.max(p50,interp(a90,m));
+        const hw=(hi-lo)/2*1.53;
+        f.push(p50);b80.push([lo,hi]);b95.push([Math.max(1,p50-hw),p50+hw]);
+      }
+      const g=(f[12]/last)-1;
+      return{hist,f,b80,b95,g,last,wide:(b95[12][1]-b95[12][0])/f[12]>.3};
+    }
+  }
+  const last=PROD[p][1]*(.85+hs(r)*.35),g=growth(r,p),ph=hs(PROD[p][0])*6;
   const se=i=>1+.04*Math.sin(2*Math.PI*i/12+ph),hist=[],f=[last];
   for(let i=0;i<36;i++)hist.push(last/Math.pow(1.07,(35-i)/12)*se(i)/se(35));
   for(let i=1;i<=12;i++)f.push(last*Math.pow(1+g,i/12)*se(35+i)/se(35));
   const b=k=>f.map((v,i)=>[v*(1-k*(.02+.007*i)),v*(1+k*(.02+.007*i))]);
-  return{hist,f,b80:b(1),b95:b(1.6),g,last,wide:(f[12]*(1.6*.104)*2)/f[12]>.3}},
- inflation(){const m=(a,b,w)=>Array.from({length:36},(_,i)=>a+(b-a)*i/35+Math.sin(i/3)*w);
-  return{cpi:m(100,111,.8),usd:m(100,116,1.5),rate:m(100,106,.6),shap:[['Previous-month price',.31],['USD/KZT rate',.19],['Season (month)',.15],['CPI',.12],['National Bank base rate',.09],['Brent oil price',.08],['Region effect',.06]],cpi27:.082}},
+  return{hist,f,b80:b(1),b95:b(1.6),g,last,wide:(f[12]*(1.6*.104)*2)/f[12]>.3}
+ },
+ inflation(){
+  if(LIVE&&V2.monthly_macro&&V2.monthly_macro.length){
+    const mm=V2.monthly_macro;
+    const baseC=mm[0].cpi||1,baseF=mm[0].food||1,baseU=mm[0].usd||1;
+    const cpi=mm.map(m=>100*(m.cpi!=null?m.cpi:baseC)/baseC);
+    const food=mm.map(m=>100*(m.food!=null?m.food:baseF)/baseF);
+    const usd=mm.map(m=>100*(m.usd!=null?m.usd:baseU)/baseU);
+    const gs=(V2.shap&&V2.shap.group_shares_pct&&(V2.shap.group_shares_pct['26']||V2.shap.group_shares_pct['52']))||{};
+    const shap=Object.entries(gs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[GROUP_LABELS[k]||k,v/100]);
+    const avgBasket=(V2.regional_risk||[]).reduce((s,x)=>s+x.basket_inflation_2027_pct,0)/(Math.max(1,(V2.regional_risk||[]).length));
+    return{cpi,usd,rate:food,rateLabel:'Food CPI',shap,cpi27:avgBasket/100,stress:(V2.stress_tests&&V2.stress_tests.scenarios&&V2.stress_tests.scenarios.h52)||null};
+  }
+  const m=(a,b,w)=>Array.from({length:36},(_,i)=>a+(b-a)*i/35+Math.sin(i/3)*w);
+  return{cpi:m(100,111,.8),usd:m(100,116,1.5),rate:m(100,106,.6),rateLabel:'Base rate',shap:[['Previous-month price',.31],['USD/KZT rate',.19],['Season (month)',.15],['CPI',.12],['National Bank base rate',.09],['Brent oil price',.08],['Region effect',.06]],cpi27:.082,stress:null}
+ },
  risk(){return REG.map(r=>({r,v:PROD.map((_,p)=>growth(r,p))}))},
- budget(r,fam,inc){const items=PROD.map((x,p)=>{const f=api.forecast(r,p),q=x[3]*fam;return{n:x[0],now:q*f.last,next:q*f.f[12]}});
-  const now=items.reduce((a,x)=>a+x.now,0),next=items.reduce((a,x)=>a+x.next,0);
-  return{now,next,extra:next-now,burden:(next-now)/inc,items:items.sort((a,b)=>(b.next-b.now)-(a.next-a.now))}}
+ budget(r,fam,inc){
+  const items=PROD.map((x,p)=>{const f=api.forecast(r,p),q=x[3]*fam;return{n:x[0],now:q*f.last,next:q*f.f[12],p90:q*f.b80[12][1]}});
+  const now=items.reduce((a,x)=>a+x.now,0),next=items.reduce((a,x)=>a+x.next,0),p90=items.reduce((a,x)=>a+x.p90,0);
+  return{now,next,p90,extra:next-now,burden:Math.max(0,next-now)/Math.max(1,inc),items:items.sort((a,b)=>(b.next-b.now)-(a.next-a.now))}
+ }
 };
 /* ---------- CHARTS (inline SVG, no libraries) ---------- */
 function plot(layers,vx,labels){const W=innerWidth<600?360:720,H=innerWidth<600?240:280,m=[10,10,26,50],n=Math.max(...layers.map(l=>l.o+(l.d?l.d.length:l.band.length)));
@@ -279,11 +345,11 @@ const pages={
  dash(){const rk=api.risk(),pg=PROD.map((x,p)=>[x[0],rk.reduce((a,r)=>a+r.v[p],0)/rk.length]).sort((a,b)=>b[1]-a[1]),nat=pg.reduce((a,x)=>a+x[1],0)/pg.length;
   return`<p class="mut">Baga AI: Machine Learning-Based Food Price and Inflation Forecasting System for Kazakhstan</p><h1>Food prices in Kazakhstan, 2027</h1><p class="sub">Food price growth makes family budgets hard to plan. Baga.AI shows where prices may rise, by region and product, so families and analysts can prepare early.</p><p class="sub">Forecast change from December 2026 to December 2027, averaged across regions.</p>
   <div class="g g4"><div class="box"><div class="mut">Food inflation forecast</div><div class="big">${pc(nat)}</div>${badge(nat)}</div>
-  <div class="box"><div class="mut">Highest-risk region</div><div class="big" style="font-size:26px">${rk.map(r=>[r.r,r.v.reduce((a,b)=>a+b)/6]).sort((a,b)=>b[1]-a[1])[0][0]}</div></div>
+  <div class="box"><div class="mut">Highest-risk region</div><div class="big" style="font-size:26px">${rk.map(r=>[r.r,r.v.reduce((a,b)=>a+b)/PROD.length]).sort((a,b)=>b[1]-a[1])[0][0]}</div></div>
   <div class="box"><div class="mut">Fastest-rising product</div><div class="big" style="font-size:26px">${pg[0][0]}</div></div>
-  <div class="box"><div class="mut">Critical alerts</div><div class="big">${rk.flatMap(r=>r.v).filter(g=>g>=.15).length}</div></div></div>
-  <div class="g g2" style="margin-top:16px"><div class="box"><h2>Top 5 products by expected growth</h2>${pg.slice(0,5).map(x=>`<div class="row"><span>${x[0]}</span><span class="t"><i style="width:${x[1]*500}%"></i></span><b>${pc(x[1])}</b></div>`).join('')}</div>
-  <div class="box"><h2>Regional risk map</h2><div class="map">${rk.map(r=>{const g=r.v.reduce((a,b)=>a+b)/6;return`<div class="tile" style="background:${level(g)[1]}">${r.r}<b>${pc(g)}</b></div>`}).join('')}</div>
+  <div class="box"><div class="mut">High / Critical alerts</div><div class="big">${rk.flatMap(r=>r.v).filter(g=>g>=.10).length}</div></div></div>
+  <div class="g g2" style="margin-top:16px"><div class="box"><h2>Top 5 products by expected growth</h2>${pg.slice(0,5).map(x=>`<div class="row"><span>${x[0]}</span><span class="t"><i style="width:${clampW(Math.max(0,x[1])*500)}%"></i></span><b>${pc(x[1])}</b></div>`).join('')}</div>
+  <div class="box"><h2>Regional risk map (${REG.length} cities)</h2><div class="map">${rk.map(r=>{const g=r.v.reduce((a,b)=>a+b)/PROD.length;return`<div class="tile" style="background:${level(g)[1]}">${r.r}<b>${pc(g)}</b></div>`}).join('')}</div>
   <div class="leg">${[.01,.07,.12,.2].map(g=>`<span><s style="background:${level(g)[1]}"></s>${level(g)[0]}</span>`).join('')}</div></div></div>
   <div class="box" style="margin-top:16px"><h2>3D risk landscape</h2><div class="c3w"><canvas id="c3d"></canvas><div class="tip" id="tip"></div></div><p class="mut">Drag to rotate, hover a bar for details. Each bar is one product in one region, and its height is the expected 2027 price growth. Columns left to right: ${PROD.map(x=>x[0].split(' (')[0]).join(', ')}.</p></div>`},
  forecast(){const f=api.forecast(S.r,S.p),l=level(f.g),lab=[...YL];
@@ -295,23 +361,36 @@ const pages={
   <div class="leg"><span><s style="background:var(--ink)"></s>History</span><span><s style="background:var(--sky)"></s>Forecast</span><span>Shaded: 80% and 95% bands</span></div></div>
   <p class="mut">${l[2]}. ${f.g>.12?'Treat the Dec 2027 value as a range: the band widens further ahead.':'The band widens further ahead.'}</p>`},
  inflation(){const d=api.inflation(),lab=[...YL].slice(0,3);
-  return`<h1>Inflation analysis</h1><p class="sub">CPI, the dollar rate and the base rate, indexed to 100 in January 2024.</p>
+  const stressHtml=d.stress?`<div class="box scroll" style="margin-top:16px"><h2>Macro stress-test sensitivity (Dec 2027, h=52)</h2><table><tr><th>Scenario</th><th>Mean price Δ</th><th>vs Baseline</th><th>Basket inflation</th><th>Avg annual loss</th></tr>${['baseline','fx_depreciation_15pct','global_commodity_inflation_shock','combined_severe_shock'].filter(k=>d.stress[k]).map(k=>{const s=d.stress[k];return`<tr><td>${s.label}</td><td>${(s.mean_price_change_pct>=0?'+':'')+s.mean_price_change_pct.toFixed(2)}%</td><td>${(s.delta_vs_baseline_pp>=0?'+':'')+s.delta_vs_baseline_pp.toFixed(2)} pp</td><td><b>+${s.national_avg_basket_inflation_pct.toFixed(2)}%</b></td><td>+${fmt(s.national_avg_annual_loss_kzt)}</td></tr>`}).join('')}</table></div>`:'';
+  return`<h1>Inflation analysis</h1><p class="sub">CPI, USD/KZT and ${d.rateLabel||'Food CPI'}, indexed to 100 in January 2024.</p>
   <div class="box scroll">${plot([{o:0,d:d.cpi,c:'var(--ink)'},{o:0,d:d.usd,c:'var(--gold)'},{o:0,d:d.rate,c:'var(--sky)'}],null,lab)}
-  <div class="leg"><span><s style="background:var(--ink)"></s>CPI</span><span><s style="background:var(--gold)"></s>USD/KZT</span><span><s style="background:var(--sky)"></s>Base rate</span></div></div>
-  <div class="box" style="margin-top:16px"><h2>Why prices change (example feature importance)</h2>${d.shap.map(x=>`<div class="row"><span>${x[0]}</span><span class="t"><i style="width:${x[1]*300}%"></i></span><b>${Math.round(x[1]*100)}%</b></div>`).join('')}
-  <p class="mut">National food inflation forecast for 2027: <b>${pc(d.cpi27)}</b></p></div>`},
- budget(){const b=api.budget(S.r,S.fam,S.inc),hiB=b.burden>.05;
-  return`<h1>Family budget calculator</h1><p class="sub">Estimate how much more your family will spend on food in 2027.</p>
+  <div class="leg"><span><s style="background:var(--ink)"></s>CPI</span><span><s style="background:var(--gold)"></s>USD/KZT</span><span><s style="background:var(--sky)"></s>${d.rateLabel||'Base rate'}</span></div></div>
+  <div class="box" style="margin-top:16px"><h2>Why prices change (TreeSHAP feature groups, h=26)</h2>${d.shap.map(x=>`<div class="row"><span>${x[0]}</span><span class="t"><i style="width:${clampW(x[1]*220)}%"></i></span><b>${(x[1]*100).toFixed(1)}%</b></div>`).join('')}
+  <p class="mut">National food-basket inflation forecast for Dec 2027: <b>${pc(d.cpi27)}</b></p></div>${stressHtml}`},
+ budget(){const b=api.budget(S.r,S.fam,S.inc),hiB=b.burden>.05,maxAdd=Math.max(1,...b.items.map(x=>Math.max(0,x.next-x.now)));
+  return`<h1>Family budget calculator</h1><p class="sub">Estimate how much more your family will spend on food in 2027 (all ${PROD.length} BNS staple products).</p>
   <div class="bar"><label>Region<select id="r">${opt(REG,S.r)}</select></label><label>Family size<input id="fam" type="number" min="1" max="12" value="${S.fam}"></label><label>Monthly income (₸)<input id="inc" type="number" min="50000" step="10000" value="${S.inc}"></label></div>
   <div class="g g4"><div class="box"><div class="mut">Monthly food cost, 2026</div><div class="big">${fmt(b.now)}</div></div><div class="box"><div class="mut">Monthly food cost, 2027</div><div class="big">${fmt(b.next)}</div></div>
-  <div class="box"><div class="mut">Extra per year</div><div class="big">${fmt(b.extra*12)}</div></div><div class="box"><div class="mut">Share of income</div><div class="big">${(b.burden*100).toFixed(1)}%</div><span class="badge" style="background:${hiB?'var(--cr)':'var(--lo)'}">${hiB?'High pressure':'Manageable'}</span></div></div>
-  <div class="box" style="margin-top:16px"><h2>Products adding the most to your bill</h2>${b.items.slice(0,3).map(x=>`<div class="row"><span>${x.n}</span><span class="t"><i style="width:${(x.next-x.now)/b.extra*100}%"></i></span><b>+${fmt(x.next-x.now)}/mo</b></div>`).join('')}
+  <div class="box"><div class="mut">Extra per year (P50)</div><div class="big">${fmt(b.extra*12)}</div><div class="mut">P90 upside: ${fmt((b.p90-b.now)*12)}</div></div><div class="box"><div class="mut">Share of income</div><div class="big">${(b.burden*100).toFixed(1)}%</div><span class="badge" style="background:${hiB?'var(--cr)':'var(--lo)'}">${hiB?'High pressure':'Manageable'}</span></div></div>
+  <div class="box" style="margin-top:16px"><h2>Products adding the most to your bill</h2>${b.items.slice(0,5).map(x=>{const d=x.next-x.now;return`<div class="row"><span>${x.n}</span><span class="t"><i style="width:${clampW(Math.max(0,d)/maxAdd*100)}%"></i></span><b>${d>=0?'+':''}${fmt(d)}/mo</b></div>`}).join('')}
   <p class="mut">${hiB?'Extra cost is above 5% of income. Buy seasonal vegetables at their price low and compare nearby regions.':'Extra cost stays under 5% of income.'}</p></div>`},
  risk(){const rk=api.risk().filter(r=>S.rr=='All'||r.r==S.rr);
   return`<h1>Risk monitor</h1><p class="sub">Expected 2027 price growth by region and product.</p><div class="bar"><label>Region<select id="rr">${opt(['All',...REG],S.rr)}</select></label></div>
   <div class="box scroll"><table><tr><th>Region</th>${PROD.map(x=>`<th>${x[0]}</th>`).join('')}</tr>${rk.map(r=>`<tr><td>${r.r}</td>${r.v.map(g=>`<td class="c" style="background:${level(g)[1]}">${pc(g)}</td>`).join('')}</tr>`).join('')}</table></div>
   <div class="leg"><span>Low &lt;5%</span><span>Moderate 5–10%</span><span>High 10–15%</span><span>Critical &gt;15%</span></div>`},
- about(){return`<h1>About and methodology</h1><p class="sub">Our goal is to analyse food prices in Kazakhstan and the economic factors behind them, and to forecast 2027. ML models will use inflation, exchange rates, seasonality and price history. The platform forecasts regional prices, analyses inflation, estimates family food costs and shows the risk of price rises.</p><p class="sub">Planned sources: Bureau of National Statistics, National Bank of Kazakhstan, World Bank. Data is available up to December 2026. The figures shown now are demo data.</p>
+ about(){
+  if(LIVE&&V2.benchmark){
+    const get=(h,m)=>V2.benchmark.find(x=>x.horizon===h&&x.model===m);
+    const e1=get(1,'Ensemble'),e4=get(4,'Ensemble'),e26=get(26,'Ensemble'),e52=get(52,'Ensemble');
+    const c26=(V2.calibration||[]).find(c=>c.horizon===26),c52=(V2.calibration||[]).find(c=>c.horizon===52);
+    const ms=['Persistence','SeasonalNaive','MacroDrift','Ridge','CatBoost','LightGBM','XGBoost','Ensemble'];
+    const hs=V2.horizons||[1,4,12,26,39,52];
+    const bTbl=`<div class="box scroll" style="margin-top:16px"><h2>8-model out-of-sample benchmark (MAPE %)</h2><table><tr><th>Horizon</th>${ms.map(m=>`<th>${m}</th>`).join('')}</tr>${hs.map(h=>`<tr><td>${h}w</td>${ms.map(m=>{const r=get(h,m);return`<td>${r?(m==='Ensemble'?'<b>'+r.mape.toFixed(2)+'%</b>':r.mape.toFixed(2)+'%'):'—'}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+    return`<h1>About and methodology</h1><p class="sub">Baga AI forecasts food prices across 20 Kazakhstani cities and 15 official BNS products through December 2027 using a regularized multi-horizon ensemble (CatBoost, LightGBM, XGBoost, Ridge, MacroDrift) with centered Conformalized Quantile Regression (CQR 80%).</p><p class="sub">Sources: Bureau of National Statistics (stat.gov.kz, 61,052 weekly rows), National Bank of Kazakhstan (USD/KZT), FAOSTAT (2010–2022 CPI), and World Bank Pink Sheet (Brent, Wheat, Sugar, Sunflower oil, Rice, Urea). Zero-leakage 2-month macro lag.</p>
+    <div class="box"><table><tr><th>Item</th><th>Value</th></tr><tr><td>Model version</td><td>Ensemble v2 (23 curated features + MacroDrift)</td></tr><tr><td>MAPE (1w / 4w / 26w / 52w)</td><td>${e1.mape.toFixed(2)}% / ${e4.mape.toFixed(2)}% / ${e26.mape.toFixed(2)}% / ${e52.mape.toFixed(2)}%</td></tr><tr><td>RMSE (4w / 52w)</td><td>${e4.rmse.toFixed(1)} ₸ / ${e52.rmse.toFixed(1)} ₸</td></tr><tr><td>CQR 80% coverage (26w / 52w)</td><td>${c26?c26.empirical_coverage_pct.toFixed(1)+'%':'—'} / ${c52?c52.empirical_coverage_pct.toFixed(1)+'%':'—'}</td></tr><tr><td>Last data update</td><td>${LAST_DATE}</td></tr></table></div>${bTbl}
+    <p class="mut">Forecasts are estimates, not guarantees.</p>`;
+  }
+  return`<h1>About and methodology</h1><p class="sub">Our goal is to analyse food prices in Kazakhstan and the economic factors behind them, and to forecast 2027. ML models will use inflation, exchange rates, seasonality and price history. The platform forecasts regional prices, analyses inflation, estimates family food costs and shows the risk of price rises.</p><p class="sub">Planned sources: Bureau of National Statistics, National Bank of Kazakhstan, World Bank. Data is available up to December 2026. The figures shown now are demo data.</p>
   <div class="box"><table><tr><th>Item</th><th>Value</th></tr><tr><td>Model version</td><td>—</td></tr><tr><td>MAPE</td><td>—</td></tr><tr><td>RMSE</td><td>—</td></tr><tr><td>Last data update</td><td>—</td></tr></table></div>
   <p class="mut">Forecasts are estimates, not guarantees.</p>`}
 ,team(){return`<h1>Team</h1><p class="sub">The people who built Baga.AI.</p><div class="g g4">${TEAM.map(t=>`<div class="box"><div class="av">${t[0].split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div><b>${t[1]=='' ?'':t[0]}</b><div class="mut">${t[1]}</div><p class="mut">${t[2]}</p></div>`).join('')}</div>`}
@@ -319,7 +398,7 @@ const pages={
 const TEAM=[['Zekenova Sayazhan','Frontend developer','Web platform, interface design and charts'],['Murat Madiyar','ML engineer','Forecasting models and feature engineering'],['Molshylykh Alibyek','Backend developer','API, data pipeline and deployment']];
 const NAV=[['dash','Dashboard'],['forecast','Price forecast'],['inflation','Inflation'],['budget','Family budget'],['risk','Risk monitor'],['about','Methodology'],['team','Team']];
 let io;
-function render(){document.getElementById('secs').innerHTML=NAV.map(([k])=>`<section id="${k}" class="sec"><div class="pnl">${k!='team'?'<div class="demo">Demo data. Connect <code>api</code> in the script to the FastAPI backend.</div>':''}${pages[k]()}</div></section>`).join('');
+function render(){document.getElementById('secs').innerHTML=NAV.map(([k])=>`<section id="${k}" class="sec"><div class="pnl">${!LIVE&&k!='team'?'<div class="demo">Offline demo mode — start FastAPI backend to load live /v2/overview forecasts.</div>':''}${pages[k]()}</div></section>`).join('');
  if(io)document.querySelectorAll('#secs .sec').forEach(s=>io.observe(s));window.init3D&&init3D()}
 document.getElementById('app').addEventListener('change',e=>{const t=e.target;if(!t.id||!(t.id in S))return;S[t.id]=t.type=='number'?Math.max(+t.min,+t.value||+t.min):(t.id=='p'?+t.value:t.value);const y=scrollY;render();scrollTo({top:y,behavior:'instant'})});
 function toggleTheme(){const d=document.documentElement,dk=getComputedStyle(d).getPropertyValue('--bg').trim()=='#1C1C1E';d.dataset.theme=dk?'light':'dark'}
@@ -332,6 +411,7 @@ nv.addEventListener('pointermove',e=>{const t=tg(e);if(t){const r=t.getBoundingC
 nv.addEventListener('pointerdown',e=>{const t=tg(e);if(t)t.classList.add('press')});
 ['pointerup','pointercancel','pointerleave'].forEach(v=>nv.addEventListener(v,()=>nv.querySelectorAll('.press').forEach(x=>x.classList.remove('press'))));
 document.documentElement.dataset.theme='light';buildNav();render();
+fetch('/v2/overview').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{hydrateLive(d);render()}).catch(()=>{});
 
 
 </script><script src="three.min.js"></script>
@@ -409,11 +489,13 @@ window.init3D=function(){dispose();const cv=document.getElementById('c3d');if(!c
  sc.add(new THREE.AmbientLight(0xffffff,.8));const d1=new THREE.DirectionalLight(0xffffff,.85);d1.position.set(6,12,8);sc.add(d1);const d2=new THREE.DirectionalLight(0xffffff,.3);d2.position.set(-8,4,-6);sc.add(d2);
  const g=new THREE.Group();sc.add(g);g.rotation.y=-.6;
  const COL=['#4FA98A','#8E7CC3','#E27D60','#C8415A'],rk=api.risk(),ms=[];
+ const nR=rk.length,nP=PROD.length,step=nP>8?0.62:1.08,bw=nP>8?0.46:0.74;
  rk.forEach((row,i)=>row.v.forEach((v,j)=>{const lv=v<.05?0:v<.1?1:v<.15?2:3;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(.74,1,.74),new THREE.MeshStandardMaterial({color:COL[lv],roughness:.35,metalness:.1}));
-  m.position.set((j-2.5)*1.08,0,(i-4.5)*1.08);m.scale.y=.001;m.userData={r:row.r,p:PROD[j][0],v,h:Math.max(.1,v*30),i:i*6+j};g.add(m);ms.push(m)}));
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(9.4,12.6),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,transparent:true,opacity:.7}));fl.rotation.x=-Math.PI/2;fl.position.y=-.02;g.add(fl);
- let cy=9,drag=null,hov=null;const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),tip=document.getElementById('tip'),wrap=cv.parentNode;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(bw,1,bw),new THREE.MeshStandardMaterial({color:COL[lv],roughness:.35,metalness:.1}));
+  m.position.set((j-(nP-1)/2)*step,0,(i-(nR-1)/2)*step);m.scale.y=.001;m.userData={r:row.r,p:PROD[j][0],v,h:Math.max(.18,Math.max(0,v)*26),i:i*nP+j};g.add(m);ms.push(m)}));
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(nP*step+1.4,nR*step+1.4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,transparent:true,opacity:.7}));fl.rotation.x=-Math.PI/2;fl.position.y=-.02;g.add(fl);
+ const camZ=Math.max(15.5,Math.max(nP,nR)*step*1.55);
+ let cy=nP>8?11:9,drag=null,hov=null;const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),tip=document.getElementById('tip'),wrap=cv.parentNode;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
  function size(){const w=wrap.clientWidth,hh=wrap.clientHeight;r.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()}
  const ro=new ResizeObserver(size);ro.observe(wrap);size();
@@ -428,9 +510,9 @@ window.init3D=function(){dispose();const cv=document.getElementById('c3d');if(!c
  let vis=true;const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
  const ease=x=>1-Math.pow(1-x,3);
  function loop(){st.raf=requestAnimationFrame(loop);if(!vis)return;const t=(performance.now()-t0)/1000;
-  ms.forEach(m=>{const k=reduce?1:ease(Math.max(0,Math.min(1,(t-m.userData.i*.012)/1.1)));m.scale.y=Math.max(.001,m.userData.h*k);m.position.y=m.scale.y/2});
+  ms.forEach(m=>{const k=reduce?1:ease(Math.max(0,Math.min(1,(t-m.userData.i*(nP>8?.003:.012))/1.1)));m.scale.y=Math.max(.001,m.userData.h*k);m.position.y=m.scale.y/2});
   if(!drag&&!hov&&!reduce)g.rotation.y+=.0022;
-  cam.position.set(0,cy,15.5);cam.lookAt(0,1.4,0);r.render(sc,cam)}
+  cam.position.set(0,cy,camZ);cam.lookAt(0,1.2,0);r.render(sc,cam)}
  st={r,ro,io,raf:0};loop()};
 init3D();
 })();

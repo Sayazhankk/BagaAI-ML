@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from src import config as C
 from src.analytics import market_analytics
 from src.data_collection import read_source_info
+from src.modeling.features import CITY_EN, PRODUCT_EN
 from src.modeling.inference import BagaModelSuite
 from src.predict import MAX_HORIZON, Forecaster
 
@@ -200,15 +201,59 @@ def budget(body: BudgetIn):
     }
 
 
+@lru_cache(maxsize=1)
+def _v2_history() -> dict:
+    """Cached 2024–2026 monthly macro and city-product price history for /v2/overview."""
+    import pandas as pd
+
+    macro_df = pd.read_csv(C.DATA_DIR / "history" / "monthly.csv", parse_dates=["date"])
+    macro_sub = macro_df[macro_df["date"] >= "2024-01-01"].copy()
+    monthly_macro = []
+    for _, row in macro_sub.iterrows():
+        monthly_macro.append(
+            {
+                "date": row["date"].strftime("%Y-%m"),
+                "cpi": None if pd.isna(row["cpi"]) else round(float(row["cpi"]), 2),
+                "food": None if pd.isna(row["food"]) else round(float(row["food"]), 2),
+                "usd": None if pd.isna(row["usd"]) else round(float(row["usd"]), 2),
+                "brent": None if pd.isna(row["Crude oil, Brent"]) else round(float(row["Crude oil, Brent"]), 2),
+            }
+        )
+
+    prices_df = pd.read_csv(C.DATA_DIR / "official" / "prices.csv", parse_dates=["date"])
+    last_date = str(prices_df["date"].max().date())
+    p_sub = prices_df[prices_df["date"] >= "2024-01-01"].copy()
+    p_sub["ym"] = p_sub["date"].dt.strftime("%Y-%m")
+    months = sorted(p_sub["ym"].unique().tolist())
+    agg = p_sub.groupby(["city", "product", "ym"], as_index=False)["price"].mean()
+    monthly_prices: dict[str, list[float | None]] = {}
+    for (city, prod), g in agg.groupby(["city", "product"]):
+        m = dict(zip(g["ym"], g["price"]))
+        key = f"{CITY_EN.get(city, city)}|{PRODUCT_EN.get(prod, prod)}"
+        monthly_prices[key] = [None if ym not in m else round(float(m[ym]), 2) for ym in months]
+
+    return {
+        "last_date": last_date,
+        "months": months,
+        "monthly_macro": monthly_macro,
+        "monthly_prices": monthly_prices,
+    }
+
+
 # ------------------------------------------------------------------ 2027 ML Suite (/v2)
 @app.get("/v2/overview")
 def v2_overview():
     s = suite()
+    hist = _v2_history()
     r52 = s.risk_df[s.risk_df["horizon"] == 52][
         ["city", "product", "risk_score", "risk_tier", "upside_p90_pct"]
     ]
     fc_merged = s.forecast_df.merge(r52, on=["city", "product"], how="left")
     return {
+        "last_date": hist["last_date"],
+        "months": hist["months"],
+        "monthly_macro": hist["monthly_macro"],
+        "monthly_prices": hist["monthly_prices"],
         "horizons": sorted(s.forecast_df["horizon"].unique().tolist()),
         "forecast": fc_merged.to_dict("records"),
         "regional_risk": s.get_regional_risk(),

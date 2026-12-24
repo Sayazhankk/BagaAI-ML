@@ -51,7 +51,7 @@ def test_explain_metrics_analytics_and_frontend():
     a = client.get("/analytics").json()
     assert set(a["latest"]) == {"Potato", "Onion", "Carrot", "Sugar", "Cabbage"}
     assert client.get("/").status_code == 200
-    assert client.get("/app.js").status_code == 200
+    assert client.get("/three.min.js").status_code == 200
 
 
 def test_v2_2027_ml_endpoints():
@@ -62,6 +62,9 @@ def test_v2_2027_ml_endpoints():
     assert len(data["regional_risk"]) == 20
     assert len(data["family_loss"]) == 20
     assert len(data["forecast"]) == 300 * 6
+    assert data["last_date"] == "2026-12-15"
+    assert len(data["monthly_macro"]) >= 30
+    assert len(data["monthly_prices"]) == 300
 
     fc = client.get("/v2/forecast", params={"city": "Алматы", "product": "Картоп"})
     assert fc.status_code == 200 and len(fc.json()["trajectory"]) == 6
