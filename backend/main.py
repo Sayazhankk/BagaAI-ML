@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from src import config as C
 from src.analytics import market_analytics
 from src.data_collection import read_source_info
+from src.modeling.inference import BagaModelSuite
 from src.predict import MAX_HORIZON, Forecaster
 
 app = FastAPI(
@@ -31,6 +32,14 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8000","http:
 def fc() -> Forecaster:
     try:
         return Forecaster()
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
+@lru_cache(maxsize=1)
+def suite() -> BagaModelSuite:
+    try:
+        return BagaModelSuite()
     except FileNotFoundError as e:
         raise HTTPException(status_code=503, detail=str(e))
 
@@ -68,6 +77,11 @@ class BudgetIn(BaseModel):
     items: list[BudgetItem] = Field(min_length=1, max_length=20)
     weeks_ahead: int = Field(0, ge=0, le=MAX_HORIZON)
     model: str | None = None
+
+
+class FamilyLossIn(BaseModel):
+    city: str
+    items: dict[str, float] | None = None
 
 
 # ------------------------------------------------------------------ endpoints
@@ -184,6 +198,53 @@ def budget(body: BudgetIn):
             else f"Бюджеттен {abs(remaining):,.0f} ₸ асып кетті.".replace(",", " ")
         ),
     }
+
+
+# ------------------------------------------------------------------ 2027 ML Suite (/v2)
+@app.get("/v2/overview")
+def v2_overview():
+    s = suite()
+    r52 = s.risk_df[s.risk_df["horizon"] == 52][
+        ["city", "product", "risk_score", "risk_tier", "upside_p90_pct"]
+    ]
+    fc_merged = s.forecast_df.merge(r52, on=["city", "product"], how="left")
+    return {
+        "horizons": sorted(s.forecast_df["horizon"].unique().tolist()),
+        "forecast": fc_merged.to_dict("records"),
+        "regional_risk": s.get_regional_risk(),
+        "family_loss": s.family_loss_df.to_dict("records"),
+        "default_basket": s.default_basket(),
+        "benchmark": s.get_benchmark(),
+        "calibration": s.calibration_df.to_dict("records"),
+        "shap": s.shap_data,
+        "stress_tests": s.get_stress_tests(),
+        "ensemble_weights": s.ensemble_weights.get("weights", {}),
+    }
+
+
+@app.get("/v2/forecast")
+def v2_forecast(city: str, product: str):
+    return _guard(suite().get_forecast, city, product)
+
+
+@app.get("/v2/risk")
+def v2_risk(horizon: int = Query(52, ge=1, le=52)):
+    s = suite()
+    items = s.risk_df[s.risk_df["horizon"] == horizon].sort_values("risk_score", ascending=False)
+    return {
+        "regional_risk": s.get_regional_risk(),
+        "top_product_risks": items.head(30).to_dict("records"),
+    }
+
+
+@app.post("/v2/family-loss")
+def v2_family_loss(body: FamilyLossIn):
+    return _guard(suite().get_family_loss, body.city, body.items)
+
+
+@app.get("/v2/stress-test")
+def v2_stress_test():
+    return suite().get_stress_tests()
 
 
 # ------------------------------------------------------------------ статика (ең соңында)

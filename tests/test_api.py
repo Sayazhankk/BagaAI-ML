@@ -52,3 +52,29 @@ def test_explain_metrics_analytics_and_frontend():
     assert set(a["latest"]) == {"Potato", "Onion", "Carrot", "Sugar", "Cabbage"}
     assert client.get("/").status_code == 200
     assert client.get("/app.js").status_code == 200
+
+
+def test_v2_2027_ml_endpoints():
+    ov = client.get("/v2/overview")
+    assert ov.status_code == 200
+    data = ov.json()
+    assert data["horizons"] == [1, 4, 12, 26, 39, 52]
+    assert len(data["regional_risk"]) == 20
+    assert len(data["family_loss"]) == 20
+    assert len(data["forecast"]) == 300 * 6
+
+    fc = client.get("/v2/forecast", params={"city": "Алматы", "product": "Картоп"})
+    assert fc.status_code == 200 and len(fc.json()["trajectory"]) == 6
+    assert client.get("/v2/forecast", params={"city": "Nowhere", "product": "Картоп"}).status_code == 422
+
+    risk = client.get("/v2/risk")
+    assert risk.status_code == 200 and len(risk.json()["regional_risk"]) == 20
+
+    loss_def = client.post("/v2/family-loss", json={"city": "Астана"})
+    assert loss_def.status_code == 200 and loss_def.json()["baseline_monthly_kzt"] > 0
+
+    loss_cust = client.post("/v2/family-loss", json={"city": "Астана", "items": {"Картоп": 10, "Нан": 5}})
+    assert loss_cust.status_code == 200 and loss_cust.json()["baseline_monthly_kzt"] > 0
+
+    st = client.get("/v2/stress-test")
+    assert st.status_code == 200 and "h52" in st.json()["scenarios"]
