@@ -1,0 +1,142 @@
+{
+  "data_source": {
+    "type": "stat.gov.kz",
+    "is_synthetic": false,
+    "n_files": 207,
+    "note": "Ұлттық статистика бюросы, қалалардағы апталық орташа баға.",
+    "generated_at": "2026-12-24T12:37:57+00:00",
+    "n_rows_raw": 3105
+  },
+  "preprocessing": {
+    "rows_in": 3105,
+    "unknown_names_dropped": 0,
+    "bad_dates_dropped": 0,
+    "duplicates_removed": 0,
+    "outliers_fixed": 0,
+    "missing_before_fill": 0,
+    "rows_out": 3105,
+    "date_min": "2023-01-04",
+    "date_max": "2026-12-15",
+    "n_weeks": 207
+  },
+  "n_records": 3105,
+  "n_weeks": 207,
+  "n_cities": 3,
+  "n_products": 5,
+  "features": [
+    "city_Almaty",
+    "city_Astana",
+    "city_Shymkent",
+    "product_Potato",
+    "product_Onion",
+    "product_Carrot",
+    "product_Sugar",
+    "product_Cabbage",
+    "year",
+    "month",
+    "week",
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_4",
+    "rolling_mean_4",
+    "rolling_std_4",
+    "price_change"
+  ],
+  "split": {
+    "train": {
+      "weeks": 142,
+      "rows": 2130,
+      "from": "2023-01-31",
+      "to": "2025-10-14"
+    },
+    "validation": {
+      "weeks": 30,
+      "rows": 450,
+      "from": "2025-10-21",
+      "to": "2026-05-13"
+    },
+    "test": {
+      "weeks": 31,
+      "rows": 465,
+      "from": "2026-05-20",
+      "to": "2026-12-15"
+    }
+  },
+  "results": {
+    "Naive Baseline": {
+      "val_mae": 3.14,
+      "val_mape": 1.7258632889487708,
+      "test_mae": 6.320430107526882,
+      "test_mape": 3.137612789671699,
+      "params": {},
+      "mae_improvement_vs_naive_pct": 0.0,
+      "mape_improvement_vs_naive_pct": 0.0
+    },
+    "Ridge": {
+      "val_mae": 3.1777297328977108,
+      "val_mape": 1.760181175859472,
+      "test_mae": 6.133411943716036,
+      "test_mape": 3.027561240273028,
+      "params": {
+        "alpha": 0.1
+      },
+      "mae_improvement_vs_naive_pct": 2.958946790474425,
+      "mape_improvement_vs_naive_pct": 3.5074930138267963
+    },
+    "Random Forest": {
+      "val_mae": 3.9240910840312755,
+      "val_mape": 2.0602678964126926,
+      "test_mae": 6.719594352269328,
+      "test_mape": 3.197893026489275,
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 5
+      },
+      "mae_improvement_vs_naive_pct": -6.315460149888999,
+      "mape_improvement_vs_naive_pct": -1.9212133828624294
+    },
+    "Gradient Boosting": {
+      "val_mae": 3.429580973031612,
+      "val_mape": 1.8519766209540374,
+      "test_mae": 6.77893714893961,
+      "test_mape": 3.19538881930422,
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 2
+      },
+      "mae_improvement_vs_naive_pct": -7.25436455450557,
+      "mape_improvement_vs_naive_pct": -1.8414008835859654
+    }
+  },
+  "best_model": "Ridge",
+  "best_model_on_test": "Ridge",
+  "selection_note": "Ең жақсы модель VALIDATION MAE бойынша таңдалды; test тек соңғы бағалауға қолданылды.",
+  "feature_importance": {
+    "City": 0.004682366554771278,
+    "Product": 1.3047607124955687,
+    "Year": 0.0,
+    "Month": 0.0005056384908851186,
+    "Week": 0.006501619080682364,
+    "Lag_1": 53.58324216675536,
+    "Lag_2": 54.47482603410945,
+    "Lag_3": 15.540145816699598,
+    "Lag_4": 8.341492807982348,
+    "Rolling_Mean_4": 16.93364055978558,
+    "Rolling_Std_4": 0.002638044100416437,
+    "Price_Change": 3.219302639313058
+  },
+  "mae_by_product": {
+    "Cabbage": 7.657821803871411,
+    "Carrot": 6.345012181921703,
+    "Onion": 6.1705700698810135,
+    "Potato": 6.906677797838783,
+    "Sugar": 3.5869778650672672
+  },
+  "mae_by_city": {
+    "Almaty": 5.2508426671419235,
+    "Astana": 7.35627006155008,
+    "Shymkent": 5.793123102456104
+  },
+  "trained_at": "2026-12-24T12:38:21+00:00"
+}

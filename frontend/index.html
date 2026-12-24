@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baga AI — азық-түлік бағасын болжау</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside><div class="brand"><span><img src="assets/sprout.svg" alt=""></span>Baga <em>AI</em><button aria-label="Мәзір" aria-expanded="false" id="toggle"><img src="assets/menu.svg" alt=""></button></div>
+<nav id="tabs" class="tabs" inert><button class="active" data-tab="extended"><img src="assets/chart-no-axes-combined.svg" alt="">Қазақстан</button><small>3 ҚАЛА · 5 ӨНІМ</small><button data-tab="dashboard"><img src="assets/layout-dashboard.svg" alt="">Нарыққа шолу</button><button data-tab="forecast"><img src="assets/chart-spline.svg" alt="">Баға болжамы</button><button data-tab="budget"><img src="assets/shopping-basket.svg" alt="">Менің себетім</button><button data-tab="analytics"><img src="assets/chart-column.svg" alt="">Қалалар талдауы</button><small>ЗЕРТТЕУ</small><button data-tab="xai"><img src="assets/brain-circuit.svg" alt="">Болжамды түсіну</button><button data-tab="lab"><img src="assets/flask-conical.svg" alt="">ML зертханасы</button><button data-tab="explorer"><img src="assets/database.svg" alt="">Деректер қоры</button></nav>
+<div id="sourceBadge"></div></aside>
+<main><header><h1>Қазақстан</h1><div class="flex"><span id="date"></span><select aria-label="Қала" hidden id="city"></select></div></header>
+<div id="notice" class="notice" hidden></div>
+<section id="extended" class="panel active">
+<div class="card"><div class="flex"><h3>20 қала · 15 өнім</h3><a href="/prices.csv">Апталық CSV ↓</a></div>
+<div class="form"><label>Қала<select id="region"></select></label><label>Өнім<select id="item"></select></label><label>Болжам мерзімі<select id="ahead"></select></label></div>
+<div class="kpis" id="quotes"></div>
+<div id="regionalRows" class="scroll"></div>
+<p class="hint">ҰСБ · 04.01.2023 – 15.12.2026 · 61 052 апталық баға. Тест қатесі барлық қала мен өнім бойынша есептелген.</p></div>
+<div class="card"><div class="flex"><h3>Қазақстан бойынша динамика</h3><a id="downloadSeries" href="/history-file/annual">CSV ↓</a></div>
+<div class="form"><select id="series" aria-label="Көрсеткіш"><option value="annual">Өнім бағасы · жыл сайын</option><option value="monthly">Инфляция · ай сайын</option></select></div>
+<div id="national"></div><p class="hint" id="desc"></p></div>
+<div class="card"><h3>CatBoost · 2026 жылғы тест</h3><div id="audit"></div>
+<p class="hint">MAPE — нақты бағадан орташа абсолют ауытқу, %. Салыстыру әдісі соңғы бағаны өзгеріссіз қалдырады. Тесттен кейін әр модель барлық белгілі нысаналы бағалармен қайта оқытылды.</p></div></section>
+<section id="dashboard" class="panel">
+<div class="hero"><div class="card">
+<div class="flex"><select aria-label="Өнім" id="dashProduct"></select><div id="period"><button data-n="13">3 ай</button><button class="on" data-n="26">6 ай</button><button data-n="52">1 жыл</button></div></div>
+<div id="spot"></div>
+<div id="plot"></div><div class="keys"><span>Нақты баға</span><span>4 апталық болжам</span></div></div>
+<article><img src="assets/shopping-basket.svg" alt=""><h2>Себет құны</h2><div id="cost"></div><div>5 өнімнің әрқайсысынан 1 кг</div><button id="basket">Себетті есептеу <span>→</span></button></article></div>
+<div class="card"><div class="flex"><h3>Өнімдер бағасы</h3><button id="all">Болжамды ашу →</button></div><div id="market"></div></div></section>
+  <!-- FORECAST -->
+  <section id="forecast" class="panel">
+    <div class="card">
+      <h3>Бағаны болжау</h3>
+      <div class="form">
+        <label>Қала<select id="fCity"></select></label>
+        <label>Өнім<select id="fProduct"></select></label>
+        <label>Мерзім (апта)<input id="fHorizon" type="number" min="1" max="26" value="8"></label>
+        <label>Модель<select id="fModel"></select></label>
+        <button id="fGo" class="primary">Болжау</button>
+      </div>
+      <div id="fSummary" class="summary"></div>
+      <canvas id="fChart" height="300"></canvas>
+      <div class="legend" id="fLegend"></div>
+      <div id="fTable"></div>
+      <p class="hint" id="fNote"></p>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="budget" class="panel">
+    <div class="card">
+      <h3>Отбасылық бюджет жоспарлау</h3>
+      <div class="form">
+        <label>Қала<select id="bCity"></select></label>
+        <label>Бюджет (₸)<input id="bBudget" type="number" min="0" value="10000"></label>
+        <label>Қашан сатып аласыз?
+          <select id="bWeeks">
+            <option value="0">Қазір (соңғы баға)</option>
+            <option value="1">1 аптадан кейін</option>
+            <option value="2">2 аптадан кейін</option>
+            <option value="4">4 аптадан кейін</option>
+            <option value="8">8 аптадан кейін</option>
+          </select>
+        </label>
+        <button id="bGo" class="primary">Есептеу</button>
+      </div>
+      <table class="tbl" id="bTable"><thead><tr><th>Өнім</th><th>Кг</th><th>₸/кг</th><th>Шығын</th></tr></thead><tbody></tbody></table>
+      <div id="bResult" class="result"></div>
+    </div>
+  </section>
+
+  <!-- XAI -->
+  <section id="xai" class="panel">
+    <div class="card">
+      <h3>Болжам неге осындай? (Explainable AI)</h3>
+      <div class="form">
+        <label>Қала<select id="xCity"></select></label>
+        <label>Өнім<select id="xProduct"></select></label>
+        <label>Модель<select id="xModel"></select></label>
+        <label>Апта<input type="number" value="1" min="1" max="26" id="xh"></label><button id="xGo" class="primary">Түсіндіру</button>
+      </div>
+      <div id="xSummary" class="summary"></div>
+      <div class="grid2">
+        <div><h4>Осы болжамға әсер (₸)</h4><div id="xLocal" class="bars"></div></div>
+        <div><h4><span id="globalTitle">Орташа үлес</span></h4><div id="xGlobal" class="bars"></div></div>
+      </div>
+      <p class="hint" id="xNote"></p>
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section id="lab" class="panel">
+    <div class="card" id="scores"></div><div class="card"><h3>Бастапқы модельдер · 1 апта</h3><div id="labTable"></div><p class="hint" id="labNote"></p></div>
+    <div class="grid2">
+      <div class="card"><h4>Test MAE, ₸ (төмен = жақсы)</h4><div id="labBars" class="bars"></div></div>
+      <div class="card"><h4>Деректерді бөлу (хронологиялық)</h4><div id="labSplit"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><img class="fig" src="/reports/figures/actual_vs_predicted.png" alt="Actual vs predicted"></div>
+      <div class="card"><img class="fig" src="/reports/figures/model_comparison.png" alt="Model comparison"></div>
+    </div>
+  </section>
+
+  <!-- EXPLORER -->
+  <section id="explorer" class="panel">
+    <div class="card">
+      <h3>Оқыту деректері · <a href="/prices.csv">Толық CSV жүктеу</a></h3>
+      <div class="form">
+        <label>Қала<select id="eCity"><option value="">Барлығы</option></select></label>
+        <label>Өнім<select id="eProduct"><option value="">Барлығы</option></select></label>
+        <button id="ePrev">← Алдыңғы</button>
+        <button id="eNext">Келесі →</button>
+      </div>
+      <div id="eInfo" class="hint"></div>
+      <table class="tbl" id="eTable"><thead><tr><th>Күні</th><th>Қала</th><th>Өнім</th><th>Баға, ₸</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section id="analytics" class="panel">
+    <div class="grid2">
+      <div class="card"><h3>Қалалар бойынша орташа баға, ₸/кг</h3><div id="aCities"></div></div>
+      <div class="card"><h3>Жылдық өзгеріс (соңғы 4 апта / өткен жыл)</h3><div id="aYoy" class="bars"></div></div>
+    </div>
+    <div class="card"><h3>Маусымдық индекс (1 = жылдық орташа)</h3>
+      <canvas id="aSeason" height="280"></canvas><div class="legend" id="aSeasonLegend"></div></div>
+  </section>
+</main>
+
+<footer>Baga AI · Machine Learning Final Project · API docs: <a href="/docs">/docs</a></footer>
+<script src="extended.js"></script><script src="app.js"></script>
+</body>
+</html>

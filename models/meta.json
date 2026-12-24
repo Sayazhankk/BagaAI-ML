@@ -1,0 +1,13 @@
+{
+  "best_model": "Ridge",
+  "bands": {
+    "Ridge": 0.026158492711396742,
+    "Random Forest": 0.03244500290921754,
+    "Gradient Boosting": 0.02852435654942341
+  },
+  "models": {
+    "Ridge": "ridge.joblib",
+    "Random Forest": "random_forest.joblib",
+    "Gradient Boosting": "gradient_boosting.joblib"
+  }
+}

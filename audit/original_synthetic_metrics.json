@@ -1,0 +1,142 @@
+{
+  "data_source": {
+    "type": "synthetic-demo",
+    "is_synthetic": true,
+    "n_files": 0,
+    "note": "DEMO: нақты stat.gov.kz деректері жоқ, сондықтан нақты құрылымға ұқсас синтетикалық деректер жасалды. Нақты бағаларды көрсетпейді.",
+    "generated_at": "2026-12-19T19:36:48+00:00",
+    "n_rows_raw": 3105
+  },
+  "preprocessing": {
+    "rows_in": 3105,
+    "unknown_names_dropped": 0,
+    "bad_dates_dropped": 0,
+    "duplicates_removed": 0,
+    "outliers_fixed": 0,
+    "missing_before_fill": 0,
+    "rows_out": 3105,
+    "date_min": "2023-01-04",
+    "date_max": "2026-12-16",
+    "n_weeks": 207
+  },
+  "n_records": 3105,
+  "n_weeks": 207,
+  "n_cities": 3,
+  "n_products": 5,
+  "features": [
+    "city_Almaty",
+    "city_Astana",
+    "city_Shymkent",
+    "product_Potato",
+    "product_Onion",
+    "product_Carrot",
+    "product_Sugar",
+    "product_Cabbage",
+    "year",
+    "month",
+    "week",
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_4",
+    "rolling_mean_4",
+    "rolling_std_4",
+    "price_change"
+  ],
+  "split": {
+    "train": {
+      "weeks": 142,
+      "rows": 2130,
+      "from": "2023-02-01",
+      "to": "2025-10-15"
+    },
+    "validation": {
+      "weeks": 30,
+      "rows": 450,
+      "from": "2025-10-22",
+      "to": "2026-05-13"
+    },
+    "test": {
+      "weeks": 31,
+      "rows": 465,
+      "from": "2026-05-20",
+      "to": "2026-12-16"
+    }
+  },
+  "results": {
+    "Naive Baseline": {
+      "val_mae": 7.015555555555555,
+      "val_mape": 2.2928302333492403,
+      "test_mae": 7.997849462365592,
+      "test_mape": 2.434142579390235,
+      "params": {},
+      "mae_improvement_vs_naive_pct": 0.0,
+      "mape_improvement_vs_naive_pct": 0.0
+    },
+    "Ridge": {
+      "val_mae": 8.060034597456239,
+      "val_mape": 2.7516247053143306,
+      "test_mae": 7.944134448606476,
+      "test_mape": 2.4124847845572983,
+      "params": {
+        "alpha": 0.1
+      },
+      "mae_improvement_vs_naive_pct": 0.671618214519724,
+      "mape_improvement_vs_naive_pct": 0.8897504614689418
+    },
+    "Random Forest": {
+      "val_mae": 8.584190839210606,
+      "val_mape": 2.6382305688411787,
+      "test_mae": 8.627846645148944,
+      "test_mape": 2.5654609799390946,
+      "params": {
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      },
+      "mae_improvement_vs_naive_pct": -7.877082280028472,
+      "mape_improvement_vs_naive_pct": -5.394852448690808
+    },
+    "Gradient Boosting": {
+      "val_mae": 8.566924143642511,
+      "val_mape": 2.5757964372959465,
+      "test_mae": 8.197929801420123,
+      "test_mape": 2.44645133374689,
+      "params": {
+        "learning_rate": 0.03,
+        "max_depth": 2
+      },
+      "mae_improvement_vs_naive_pct": -2.501676731926789,
+      "mape_improvement_vs_naive_pct": -0.5056710506965583
+    }
+  },
+  "best_model": "Ridge",
+  "best_model_on_test": "Ridge",
+  "selection_note": "Ең жақсы модель VALIDATION MAE бойынша таңдалды; test тек соңғы бағалауға қолданылды.",
+  "feature_importance": {
+    "City": 0.10610281986063938,
+    "Product": 2.787225925995419,
+    "Year": 0.0,
+    "Month": -0.10497514117274953,
+    "Week": -0.02134422011008903,
+    "Lag_1": 43.50514872515923,
+    "Lag_2": 45.40283151604529,
+    "Lag_3": 1.510209178375875,
+    "Lag_4": 4.671966607184947,
+    "Rolling_Mean_4": 18.75234027097528,
+    "Rolling_Std_4": 0.02762446173018578,
+    "Price_Change": 1.7710620737475715
+  },
+  "mae_by_product": {
+    "Cabbage": 6.1234949456716965,
+    "Carrot": 8.307542691456023,
+    "Onion": 5.79596338319179,
+    "Potato": 7.405837616607007,
+    "Sugar": 12.087833606105862
+  },
+  "mae_by_city": {
+    "Almaty": 8.546392451309554,
+    "Astana": 8.104066594402704,
+    "Shymkent": 7.181944300107171
+  },
+  "trained_at": "2026-12-19T19:37:11+00:00"
+}

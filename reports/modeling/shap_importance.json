@@ -1,0 +1,787 @@
+{
+  "method": "CatBoost exact TreeSHAP on strict out-of-sample test sets",
+  "group_shares_pct": {
+    "1": {
+      "categorical": 0.0,
+      "price_history": 32.24,
+      "spatial_regional": 60.39,
+      "seasonality": 3.51,
+      "macro_fx": 2.97,
+      "world_bank": 0.9
+    },
+    "4": {
+      "categorical": 2.31,
+      "price_history": 22.65,
+      "spatial_regional": 42.61,
+      "seasonality": 12.63,
+      "macro_fx": 10.01,
+      "world_bank": 9.79
+    },
+    "12": {
+      "categorical": 3.48,
+      "price_history": 34.02,
+      "spatial_regional": 24.58,
+      "seasonality": 10.55,
+      "macro_fx": 14.05,
+      "world_bank": 13.33
+    },
+    "26": {
+      "categorical": 7.16,
+      "price_history": 42.69,
+      "spatial_regional": 6.98,
+      "seasonality": 8.24,
+      "macro_fx": 27.86,
+      "world_bank": 7.06
+    },
+    "39": {
+      "categorical": 11.46,
+      "price_history": 31.63,
+      "spatial_regional": 7.87,
+      "seasonality": 1.64,
+      "macro_fx": 40.89,
+      "world_bank": 6.52
+    },
+    "52": {
+      "categorical": 34.47,
+      "price_history": 23.42,
+      "spatial_regional": 5.53,
+      "seasonality": 2.78,
+      "macro_fx": 30.06,
+      "world_bank": 3.74
+    }
+  },
+  "top_features": {
+    "1": [
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.002988,
+        "share_pct": 50.75
+      },
+      {
+        "feature": "d1",
+        "group": "price_history",
+        "mean_abs_shap": 0.001324,
+        "share_pct": 22.48
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000467,
+        "share_pct": 7.92
+      },
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.000233,
+        "share_pct": 3.95
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.000193,
+        "share_pct": 3.27
+      },
+      {
+        "feature": "d4",
+        "group": "price_history",
+        "mean_abs_shap": 0.000103,
+        "share_pct": 1.75
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000102,
+        "share_pct": 1.72
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 8.9e-05,
+        "share_pct": 1.5
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 6.4e-05,
+        "share_pct": 1.08
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 4.9e-05,
+        "share_pct": 0.83
+      },
+      {
+        "feature": "sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 4.7e-05,
+        "share_pct": 0.8
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 4.6e-05,
+        "share_pct": 0.78
+      },
+      {
+        "feature": "target_sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 4.1e-05,
+        "share_pct": 0.7
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 3.7e-05,
+        "share_pct": 0.63
+      },
+      {
+        "feature": "expected_change_pp",
+        "group": "macro_fx",
+        "mean_abs_shap": 3.3e-05,
+        "share_pct": 0.56
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 2.9e-05,
+        "share_pct": 0.49
+      },
+      {
+        "feature": "brent",
+        "group": "world_bank",
+        "mean_abs_shap": 1.5e-05,
+        "share_pct": 0.26
+      },
+      {
+        "feature": "cpi",
+        "group": "macro_fx",
+        "mean_abs_shap": 1.3e-05,
+        "share_pct": 0.22
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 1.1e-05,
+        "share_pct": 0.18
+      },
+      {
+        "feature": "fx_trend",
+        "group": "macro_fx",
+        "mean_abs_shap": 4e-06,
+        "share_pct": 0.08
+      }
+    ],
+    "4": [
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.009559,
+        "share_pct": 29.97
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.003608,
+        "share_pct": 11.31
+      },
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.003015,
+        "share_pct": 9.45
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 0.002356,
+        "share_pct": 7.38
+      },
+      {
+        "feature": "d1",
+        "group": "price_history",
+        "mean_abs_shap": 0.002233,
+        "share_pct": 7.0
+      },
+      {
+        "feature": "target_sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001945,
+        "share_pct": 6.1
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.001414,
+        "share_pct": 4.43
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.000827,
+        "share_pct": 2.59
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.000823,
+        "share_pct": 2.58
+      },
+      {
+        "feature": "brent",
+        "group": "world_bank",
+        "mean_abs_shap": 0.000766,
+        "share_pct": 2.4
+      },
+      {
+        "feature": "product",
+        "group": "categorical",
+        "mean_abs_shap": 0.000738,
+        "share_pct": 2.31
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.000677,
+        "share_pct": 2.12
+      },
+      {
+        "feature": "d4",
+        "group": "price_history",
+        "mean_abs_shap": 0.000611,
+        "share_pct": 1.91
+      },
+      {
+        "feature": "food",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000607,
+        "share_pct": 1.9
+      },
+      {
+        "feature": "sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.00058,
+        "share_pct": 1.82
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 0.000545,
+        "share_pct": 1.71
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000424,
+        "share_pct": 1.33
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000358,
+        "share_pct": 1.12
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000309,
+        "share_pct": 0.97
+      },
+      {
+        "feature": "cpi",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000277,
+        "share_pct": 0.87
+      }
+    ],
+    "12": [
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.014472,
+        "share_pct": 15.45
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 0.012079,
+        "share_pct": 12.89
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.011929,
+        "share_pct": 12.73
+      },
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.00989,
+        "share_pct": 10.55
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 0.007489,
+        "share_pct": 7.99
+      },
+      {
+        "feature": "brent",
+        "group": "world_bank",
+        "mean_abs_shap": 0.004998,
+        "share_pct": 5.33
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.004983,
+        "share_pct": 5.32
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.004146,
+        "share_pct": 4.43
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.003046,
+        "share_pct": 3.25
+      },
+      {
+        "feature": "product",
+        "group": "categorical",
+        "mean_abs_shap": 0.003023,
+        "share_pct": 3.23
+      },
+      {
+        "feature": "target_sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.002506,
+        "share_pct": 2.67
+      },
+      {
+        "feature": "d1",
+        "group": "price_history",
+        "mean_abs_shap": 0.00212,
+        "share_pct": 2.26
+      },
+      {
+        "feature": "expected_change_pp",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.002057,
+        "share_pct": 2.2
+      },
+      {
+        "feature": "sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001889,
+        "share_pct": 2.02
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.001863,
+        "share_pct": 1.99
+      },
+      {
+        "feature": "d4",
+        "group": "price_history",
+        "mean_abs_shap": 0.001345,
+        "share_pct": 1.44
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001339,
+        "share_pct": 1.43
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.001212,
+        "share_pct": 1.29
+      },
+      {
+        "feature": "food",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.001204,
+        "share_pct": 1.28
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000908,
+        "share_pct": 0.97
+      }
+    ],
+    "26": [
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.038167,
+        "share_pct": 22.19
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 0.022834,
+        "share_pct": 13.28
+      },
+      {
+        "feature": "food",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.012045,
+        "share_pct": 7.0
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.011318,
+        "share_pct": 6.58
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 0.010975,
+        "share_pct": 6.38
+      },
+      {
+        "feature": "product",
+        "group": "categorical",
+        "mean_abs_shap": 0.01048,
+        "share_pct": 6.09
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.009672,
+        "share_pct": 5.62
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.008645,
+        "share_pct": 5.03
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.008309,
+        "share_pct": 4.83
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.008016,
+        "share_pct": 4.66
+      },
+      {
+        "feature": "expected_change_pp",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.007994,
+        "share_pct": 4.65
+      },
+      {
+        "feature": "cpi",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.006821,
+        "share_pct": 3.97
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.004663,
+        "share_pct": 2.71
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.002725,
+        "share_pct": 1.58
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.001853,
+        "share_pct": 1.08
+      },
+      {
+        "feature": "city",
+        "group": "categorical",
+        "mean_abs_shap": 0.001829,
+        "share_pct": 1.06
+      },
+      {
+        "feature": "target_sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001356,
+        "share_pct": 0.79
+      },
+      {
+        "feature": "brent",
+        "group": "world_bank",
+        "mean_abs_shap": 0.001175,
+        "share_pct": 0.68
+      },
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000978,
+        "share_pct": 0.57
+      },
+      {
+        "feature": "fx_trend",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000886,
+        "share_pct": 0.52
+      }
+    ],
+    "39": [
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.038103,
+        "share_pct": 20.33
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.037311,
+        "share_pct": 19.91
+      },
+      {
+        "feature": "product",
+        "group": "categorical",
+        "mean_abs_shap": 0.017606,
+        "share_pct": 9.39
+      },
+      {
+        "feature": "cpi",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.014854,
+        "share_pct": 7.93
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 0.012225,
+        "share_pct": 6.52
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.011624,
+        "share_pct": 6.2
+      },
+      {
+        "feature": "expected_change_pp",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.010898,
+        "share_pct": 5.81
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 0.010442,
+        "share_pct": 5.57
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.008947,
+        "share_pct": 4.77
+      },
+      {
+        "feature": "food",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.007891,
+        "share_pct": 4.21
+      },
+      {
+        "feature": "city",
+        "group": "categorical",
+        "mean_abs_shap": 0.003881,
+        "share_pct": 2.07
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.003253,
+        "share_pct": 1.74
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.002479,
+        "share_pct": 1.32
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.002429,
+        "share_pct": 1.3
+      },
+      {
+        "feature": "brent",
+        "group": "world_bank",
+        "mean_abs_shap": 0.001769,
+        "share_pct": 0.94
+      },
+      {
+        "feature": "sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001049,
+        "share_pct": 0.56
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001036,
+        "share_pct": 0.55
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.000989,
+        "share_pct": 0.53
+      },
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000641,
+        "share_pct": 0.34
+      },
+      {
+        "feature": "d1",
+        "group": "price_history",
+        "mean_abs_shap": 0.0,
+        "share_pct": 0.0
+      }
+    ],
+    "52": [
+      {
+        "feature": "product",
+        "group": "categorical",
+        "mean_abs_shap": 0.048218,
+        "share_pct": 29.09
+      },
+      {
+        "feature": "prior_growth",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.031161,
+        "share_pct": 18.8
+      },
+      {
+        "feature": "price",
+        "group": "price_history",
+        "mean_abs_shap": 0.027821,
+        "share_pct": 16.78
+      },
+      {
+        "feature": "d52",
+        "group": "price_history",
+        "mean_abs_shap": 0.009037,
+        "share_pct": 5.45
+      },
+      {
+        "feature": "city",
+        "group": "categorical",
+        "mean_abs_shap": 0.008927,
+        "share_pct": 5.39
+      },
+      {
+        "feature": "matched_commodity_3m",
+        "group": "world_bank",
+        "mean_abs_shap": 0.005934,
+        "share_pct": 3.58
+      },
+      {
+        "feature": "expected_change_pp",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.005364,
+        "share_pct": 3.24
+      },
+      {
+        "feature": "reg_d4",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.004822,
+        "share_pct": 2.91
+      },
+      {
+        "feature": "food",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.004701,
+        "share_pct": 2.84
+      },
+      {
+        "feature": "city_spread",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.003983,
+        "share_pct": 2.4
+      },
+      {
+        "feature": "cpi",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.003784,
+        "share_pct": 2.28
+      },
+      {
+        "feature": "fx_trend",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.002415,
+        "share_pct": 1.46
+      },
+      {
+        "feature": "d12",
+        "group": "price_history",
+        "mean_abs_shap": 0.001825,
+        "share_pct": 1.1
+      },
+      {
+        "feature": "target_sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001637,
+        "share_pct": 0.99
+      },
+      {
+        "feature": "usd_pct_3m",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.001494,
+        "share_pct": 0.9
+      },
+      {
+        "feature": "sin_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.001241,
+        "share_pct": 0.75
+      },
+      {
+        "feature": "usd",
+        "group": "macro_fx",
+        "mean_abs_shap": 0.000914,
+        "share_pct": 0.55
+      },
+      {
+        "feature": "cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.000886,
+        "share_pct": 0.53
+      },
+      {
+        "feature": "target_cos_1",
+        "group": "seasonality",
+        "mean_abs_shap": 0.000841,
+        "share_pct": 0.51
+      },
+      {
+        "feature": "reg_d1",
+        "group": "spatial_regional",
+        "mean_abs_shap": 0.000354,
+        "share_pct": 0.21
+      }
+    ]
+  }
+}

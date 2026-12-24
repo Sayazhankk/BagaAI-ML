@@ -1,0 +1,6 @@
+{
+  "actual_url": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M%2CPRECTOTCORR%2CRH2M&community=AG&longitude=71.43&latitude=51.17&start=2010&end=2025&format=JSON",
+  "sha256": "dfaaf7a085adf60df3363d15ae3d26413db5d23651a0c4350b184417f583b8b7",
+  "downloaded_at": "2026-12-19T18:43:09+00:00",
+  "bytes": 9740
+}
