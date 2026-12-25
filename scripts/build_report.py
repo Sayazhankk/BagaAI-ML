@@ -18,7 +18,7 @@ OUT_DIR = ROOT / "deliverables"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 
-GITHUB_URL = "https://github.com/Sayazhankk/DemandStock-ML"
+GITHUB_URL = "https://github.com/Sayazhankk/BagaAI-ML"
 
 
 def img_uri(filename: str) -> str:

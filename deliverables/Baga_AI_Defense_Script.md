@@ -5,7 +5,7 @@
 - **Презентация:** [Baga_AI_Presentation.pptx](Baga_AI_Presentation.pptx) · [Baga_AI_Presentation.pdf](Baga_AI_Presentation.pdf) (15 слайдов, 16:9)
 - **Отчёт:** [Baga_AI_Final_Report.pdf](Baga_AI_Final_Report.pdf) (10 страниц)
 - **Notebook для демо:** [02_modeling_evaluation_and_2027_forecast.ipynb](../notebooks/02_modeling_evaluation_and_2027_forecast.ipynb)
-- **Репозиторий:** https://github.com/Sayazhankk/DemandStock-ML
+- **Репозиторий:** https://github.com/Sayazhankk/BagaAI-ML
 
 ---
 

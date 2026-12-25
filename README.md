@@ -9,7 +9,7 @@ An end-to-end machine learning platform that forecasts weekly retail prices of *
 
 Built exclusively on real, official data from the **Bureau of National Statistics (BNS)**, **National Bank of Kazakhstan (NBK)**, **FAOSTAT**, and the **World Bank** — zero synthetic records.
 
-- **Repository:** [https://github.com/Sayazhankk/DemandStock-ML](https://github.com/Sayazhankk/DemandStock-ML)
+- **Repository:** [https://github.com/Sayazhankk/BagaAI-ML](https://github.com/Sayazhankk/BagaAI-ML)
 - **Course:** Machine Learning (Fall 2026, 3 ECTS) — Kazakh-British Technical University (KBTU), School of IT and Engineering (SITE)
 - **Instructor:** Adilet Yerkin, MS in Engineering, Senior Lecturer
 
@@ -160,7 +160,7 @@ Interactive OpenAPI docs are served at `/docs`. The web UI consumes the `/v2/*` 
 ### Directory Tree
 
 ```text
-DemandStock-ML/
+BagaAI-ML/
 ├── backend/
 │   └── main.py                  # FastAPI server (/v2/* ML suite + legacy routes)
 ├── data/
