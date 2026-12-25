@@ -1,4 +1,4 @@
-"""Build Baga AI 14-slide Presentation as BOTH editable PPTX and matching 16:9 PDF.
+"""Build Baga AI 15-slide Presentation as BOTH editable PPTX and matching 16:9 PDF.
 
 All metrics and figures are pulled directly from reports/modeling/ and reports/figures/.
 """
@@ -129,7 +129,7 @@ def _bullets(slide, x, y, w, h, items, size=13, color=C_INK, space_after=8):
     return tb
 
 
-def _header(slide, title, subtitle, page_num, total=14):
+def _header(slide, title, subtitle, page_num, total=15):
     _set_bg(slide, C_BG)
     _rect(slide, 0, 0, 13.333, 0.08, C_TEAL)
     _text(slide, 0.6, 0.28, 10.8, 0.55, title, size=25, color=C_INK, bold=True)
@@ -383,7 +383,7 @@ def build_pptx(d: dict) -> Path:
     # ---- Slide 8: System Architecture
     s = prs.slides.add_slide(blank)
     _header(s, "5. System Design & Production Architecture", "Decoupled batch ML pipeline, versioned artifacts & low-latency FastAPI serving", 8)
-    _pic_fit(s, FIG / "system_architecture.png", 0.45, 1.32, 12.43, 5.55)
+    _pic_fit(s, FIG / "system_architecture.png", 0.25, 1.28, 12.83, 5.68)
 
     # ---- Slide 9: Front Perspective
     s = prs.slides.add_slide(blank)
@@ -435,30 +435,38 @@ def build_pptx(d: dict) -> Path:
     _rect(s, 7.2, 5.02, 5.53, 1.62, RGBColor(0xF0, 0xF9, 0xFF), ec=RGBColor(0x02, 0x84, 0xC7), rounded=True)
     _text(s, 7.42, 5.18, 5.1, 1.32,
           "Key Interpretation:\n"
-          "• 1–4w: Spatial arbitrage drives 43–60% of variance.\n"
-          "• 12–26w: Seasonality + Macro/FX rise sharply.\n"
-          "• 39–52w: Macro/FX (40.9%) & product baselines lead.\n"
+          "• 1–4w: Spatial features give 43–60% of SHAP attribution.\n"
+          "• 12–26w: Price history leads (34–43%); Macro/FX grows to 28%.\n"
+          "• 39–52w: Macro/FX leads at 39w (40.9%), city/product at 52w (34.5%).\n"
           "• CQR80 lifts 1–4w coverage vs legacy 56–63% → 76–77%.",
-          size=11, color=C_INK, line_spacing=1.3)
+          size=10.6, color=C_INK, line_spacing=1.28)
 
-    # ---- Slide 12: 2027 Forecasts & Regional Risk
+    # ---- Slide 12: 2027 National Price Trajectories
     s = prs.slides.add_slide(blank)
-    _header(s, "7. 2027 Forecast & Regional Risk Ranking", "National trajectories & Dec 2027 food-basket inflation across all 20 cities", 12)
-    _pic_fit(s, FIG / "forecast_trajectories_2027.png", 0.45, 1.45, 6.7, 5.1)
-    _pic_fit(s, FIG / "regional_inflation_risk_2027.png", 7.25, 1.45, 5.65, 5.1)
+    _header(s, "7. 2027 National Price Trajectories", "Historical median prices (2024–2026) & 2027 ensemble fan charts (P50 + CQR80)", 12)
+    _pic_fit(s, FIG / "forecast_trajectories_2027.png", 0.35, 1.30, 12.63, 5.62)
 
-    # ---- Slide 13: Family Loss & Stress Tests
+    # ---- Slide 13: 2027 Regional Inflation & Risk Ranking
     s = prs.slides.add_slide(blank)
-    _header(s, "7. Household Budget Loss & Macro Stress Tests", "Translating 2027 forecasts into tenge impact & shock sensitivity", 13)
-    _pic_fit(s, FIG / "family_loss_and_stress_test_2027.png", 0.45, 1.42, 12.43, 4.0)
-    _kpi(s, 0.6, 5.55, 2.8, 1.25, f"+{mean_infl:.2f}%", "Baseline 2027\nbasket inflation (mean)", accent=C_TEAL)
-    _kpi(s, 3.68, 5.55, 2.8, 1.25, f"+{mean_loss:,.0f} ₸", "Avg extra annual cost\nP50 (full-year 2027)", accent=C_GREEN)
-    _kpi(s, 6.76, 5.55, 2.8, 1.25, f"+{mean_p90:,.0f} ₸", "Upside annual risk\nP90 (4-person family)", accent=C_AMBER)
-    _kpi(s, 9.84, 5.55, 2.89, 1.25, f"+{s52['combined_severe_shock']['national_avg_basket_inflation_pct']:.2f}%", "Combined FX+commodity\nshock (+46.8k ₸/yr)", accent=C_ROSE)
+    _header(s, "7. 2027 Regional Inflation & Risk Ranking", "Forecasted Dec 2027 food-basket inflation (h=52) & risk tiers across all 20 cities", 13)
+    _pic_fit(s, FIG / "regional_inflation_risk_2027.png", 0.40, 1.32, 8.80, 5.58)
+    _kpi(s, 9.52, 1.55, 3.20, 1.48, f"+{mean_infl:.2f}%", "National mean\nDec 2027 basket inflation", accent=C_TEAL)
+    _kpi(s, 9.52, 3.30, 3.20, 1.48, f"+{reg.iloc[0]['basket_inflation_2027_pct']:.2f}%", f"Highest: {reg.iloc[0]['city_en']}\n(High risk tier)", accent=C_ROSE)
+    _kpi(s, 9.52, 5.05, 3.20, 1.48, f"+{reg.iloc[-1]['basket_inflation_2027_pct']:.2f}%", f"Lowest: {reg.iloc[-1]['city_en']}\n(High risk tier)", accent=C_GREEN)
 
-    # ---- Slide 14: Limitations & Conclusions
+    # ---- Slide 14: Family Loss & Stress Tests
     s = prs.slides.add_slide(blank)
-    _header(s, "8. Limitations, Roadmap & Conclusions", "Honest assessment of failure modes & next engineering steps", 14)
+    _header(s, "7. Household Budget Loss & Macro Stress Tests", "Translating 2027 forecasts into tenge impact & shock sensitivity", 14)
+    _pic_fit(s, FIG / "family_loss_and_stress_test_2027.png", 0.45, 1.32, 12.43, 3.85)
+    _kpi(s, 0.6, 5.36, 2.8, 1.18, f"+{mean_infl:.2f}%", "Baseline 2027\nbasket inflation (mean)", accent=C_TEAL)
+    _kpi(s, 3.68, 5.36, 2.8, 1.18, f"+{mean_loss:,.0f} ₸", "Avg extra annual cost\nP50 (full-year 2027)", accent=C_GREEN)
+    _kpi(s, 6.76, 5.36, 2.8, 1.18, f"+{mean_p90:,.0f} ₸", "Upside annual risk\nP90 (4-person family)", accent=C_AMBER)
+    _kpi(s, 9.84, 5.36, 2.89, 1.18, f"+{s52['combined_severe_shock']['national_avg_basket_inflation_pct']:.2f}%", "Combined FX+commodity\nshock (+46.8k ₸/yr)", accent=C_ROSE)
+    _text(s, 0.6, 6.64, 12.13, 0.32, "+13,156 ₸: full-year 2027 average; +23.1k ₸: annualized December 2027 level.", size=10.5, color=C_MUTED, align=PP_ALIGN.CENTER)
+
+    # ---- Slide 15: Limitations & Conclusions
+    s = prs.slides.add_slide(blank)
+    _header(s, "8. Limitations, Roadmap & Conclusions", "Honest assessment of failure modes & next engineering steps", 15)
     _rect(s, 0.6, 1.5, 5.9, 3.85, C_CARD, ec=C_AMBER, rounded=True)
     _text(s, 0.85, 1.72, 5.4, 0.4, "Key Limitations", size=17, color=C_AMBER, bold=True)
     _bullets(s, 0.85, 2.22, 5.4, 2.95, [
@@ -515,7 +523,7 @@ def build_pdf_deck(d: dict) -> Path:
         return f"""<section class="slide"><div class="top-bar"></div>
 <div class="sh"><h1>{title}</h1><p>{sub}</p></div>
 <div class="body">{body}</div>
-<div class="sf"><span>Baga AI &bull; KBTU SITE &bull; Machine Learning (Fall 2026) &bull; {GITHUB_URL}</span><b>{idx} / 14</b></div></section>"""
+<div class="sf"><span>Baga AI &bull; KBTU SITE &bull; Machine Learning (Fall 2026) &bull; {GITHUB_URL}</span><b>{idx} / 15</b></div></section>"""
 
     html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 @page {{ size: 338.67mm 190.5mm; margin: 0; }}
@@ -674,7 +682,7 @@ img.fit {{ width: 100%; height: 100%; object-fit: contain; background: white; bo
   </div>
 </div>''')}
 
-{slide_wrap(8, "5. System Design & Production Architecture", "Decoupled batch ML pipeline, versioned artifacts & low-latency FastAPI serving", f'<img class="fit" src="{arch_img}" style="max-height:142mm;">')}
+{slide_wrap(8, "5. System Design & Production Architecture", "Decoupled batch ML pipeline, versioned artifacts & low-latency FastAPI serving", f'<img class="fit" src="{arch_img}" style="max-height:146mm;padding:1mm;">')}
 
 {slide_wrap(9, "5. System Logic — Front Perspective", "Translating P10 / P50 / P90 predictions into user & business decisions", '''
 <div class="g2">
@@ -724,30 +732,37 @@ img.fit {{ width: 100%; height: 100%; object-fit: contain; background: white; bo
     </table>
     <div class="note">
       <b>Key Interpretation:</b><br>
-      &bull; <b>1–4w:</b> Spatial arbitrage drives 43–60% of variance.<br>
-      &bull; <b>12–26w:</b> Seasonality + Macro/FX rise sharply.<br>
-      &bull; <b>39–52w:</b> Macro/FX (40.9%) &amp; product baselines lead.<br>
+      &bull; <b>1–4w:</b> Spatial features give 43–60% of SHAP attribution.<br>
+      &bull; <b>12–26w:</b> Price history leads (34–43%); Macro/FX grows to 28%.<br>
+      &bull; <b>39–52w:</b> Macro/FX leads at 39w (40.9%), city/product at 52w (34.5%).<br>
       &bull; CQR80 lifts 1–4w coverage vs legacy 56–63% &rarr; <b>76–77%</b>.
     </div>
   </div>
 </div>''')}
 
-{slide_wrap(12, "7. 2027 Forecast & Regional Risk Ranking", "National trajectories & Dec 2027 food-basket inflation across all 20 cities", f'''
-<div class="g2" style="max-height:140mm;">
-  <img class="fit" src="{traj_img}">
-  <img class="fit" src="{reg_img}">
+{slide_wrap(12, "7. 2027 National Price Trajectories", "Historical median prices (2024–2026) & 2027 ensemble fan charts (P50 + CQR80)", f'<img class="fit" src="{traj_img}" style="max-height:144mm;padding:1.5mm;">')}
+
+{slide_wrap(13, "7. 2027 Regional Inflation & Risk Ranking", "Forecasted Dec 2027 food-basket inflation (h=52) & risk tiers across all 20 cities", f'''
+<div style="display:grid;grid-template-columns:2.4fr 1fr;gap:7mm;align-items:center;flex:1;min-height:0;">
+  <img class="fit" src="{reg_img}" style="max-height:130mm;padding:1.5mm;">
+  <div style="display:flex;flex-direction:column;gap:6mm;">
+    <div class="kpi"><b>+{mean_infl:.2f}%</b><span>National mean<br>Dec 2027 basket inflation</span></div>
+    <div class="kpi rose"><b>+{reg.iloc[0]['basket_inflation_2027_pct']:.2f}%</b><span>Highest: {reg.iloc[0]['city_en']}<br>(High risk tier)</span></div>
+    <div class="kpi green"><b>+{reg.iloc[-1]['basket_inflation_2027_pct']:.2f}%</b><span>Lowest: {reg.iloc[-1]['city_en']}<br>(High risk tier)</span></div>
+  </div>
 </div>''')}
 
-{slide_wrap(13, "7. Household Budget Loss & Macro Stress Tests", "Translating 2027 forecasts into tenge impact & shock sensitivity", f'''
-<img class="fit" src="{fam_img}" style="max-height:92mm;margin-bottom:4mm;">
+{slide_wrap(14, "7. Household Budget Loss & Macro Stress Tests", "Translating 2027 forecasts into tenge impact & shock sensitivity", f'''
+<img class="fit" src="{fam_img}" style="max-height:85mm;margin-bottom:3.5mm;">
 <div class="g4">
   <div class="kpi"><b>+{mean_infl:.2f}%</b><span>Baseline 2027 basket inflation</span></div>
   <div class="kpi green"><b>+{mean_loss:,.0f} &#8376;</b><span>Avg extra annual cost P50</span></div>
   <div class="kpi amber"><b>+{mean_p90:,.0f} &#8376;</b><span>Upside annual risk P90</span></div>
   <div class="kpi rose"><b>+{s52['combined_severe_shock']['national_avg_basket_inflation_pct']:.2f}%</b><span>Combined shock (+46.8k &#8376;/yr)</span></div>
-</div>''')}
+</div>
+<p style="margin:2.8mm 0 0;text-align:center;font-size:9.8pt;color:#475569;">+13,156 &#8376;: full-year 2027 average; +23.1k &#8376;: annualized December 2027 level.</p>''')}
 
-{slide_wrap(14, "8. Limitations, Roadmap & Conclusions", "Honest assessment of failure modes & next engineering steps", f'''
+{slide_wrap(15, "8. Limitations, Roadmap & Conclusions", "Honest assessment of failure modes & next engineering steps", f'''
 <div class="g2" style="max-height:108mm;margin-bottom:6mm;">
   <div class="card" style="border-color:#d97706;"><h3 style="color:#d97706;">Key Limitations</h3><ul>
     <li>Only 4 years of weekly BNS city data (limits 52w trees).</li>

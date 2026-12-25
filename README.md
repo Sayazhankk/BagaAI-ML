@@ -150,7 +150,7 @@ Interactive OpenAPI docs are served at `/docs`. The web UI consumes the `/v2/*` 
 ### Key Documents & Artifacts
 
 - **Final Exam Report (10 pages, PDF):** [deliverables/Baga_AI_Final_Report.pdf](deliverables/Baga_AI_Final_Report.pdf)
-- **Defense Presentation (14 slides, 16:9):** [deliverables/Baga_AI_Presentation.pptx](deliverables/Baga_AI_Presentation.pptx) · [deliverables/Baga_AI_Presentation.pdf](deliverables/Baga_AI_Presentation.pdf)
+- **Defense Presentation (15 slides, 16:9):** [deliverables/Baga_AI_Presentation.pptx](deliverables/Baga_AI_Presentation.pptx) · [deliverables/Baga_AI_Presentation.pdf](deliverables/Baga_AI_Presentation.pdf)
 - **Model Card:** [MODEL_CARD.md](MODEL_CARD.md)
 - **Research Notebooks:**
   - [notebooks/01_eda_and_feature_engineering.ipynb](notebooks/01_eda_and_feature_engineering.ipynb)

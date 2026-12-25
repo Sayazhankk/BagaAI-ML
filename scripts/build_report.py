@@ -399,7 +399,7 @@ def build_html() -> str:
     <tr><td>ML Source Code &amp; API</td><td><code>src/modeling/</code>, <code>backend/main.py</code>, <code>frontend/index.html</code></td><td>Clean, modular, 42/42 pytest passing</td></tr>
     <tr><td>Executed Notebooks</td><td><code>notebooks/01_eda...ipynb</code>, <code>02_modeling...ipynb</code></td><td>Executed top-to-bottom (0 errors)</td></tr>
     <tr><td>Written Report (PDF)</td><td><code>deliverables/Baga_AI_Final_Report.pdf</code></td><td>10 pages, GitHub link on Page 2</td></tr>
-    <tr><td>Presentation (PPTX/PDF)</td><td><code>deliverables/Baga_AI_Presentation.pptx / .pdf</code></td><td>14 slides, covers sections 2.8.1–2.8.8</td></tr>
+    <tr><td>Presentation (PPTX/PDF)</td><td><code>deliverables/Baga_AI_Presentation.pptx / .pdf</code></td><td>15 slides, covers sections 2.8.1–2.8.8</td></tr>
   </table>
   <div class="ftr"><span>KBTU &bull; SITE &bull; Machine Learning (Fall 2026)</span><span>{GITHUB_URL}</span></div>
 </section>
@@ -697,7 +697,7 @@ def build_html() -> str:
 
   <figure>
     <img src="{bm_img}" style="max-height:56mm;" alt="Benchmark MAPE">
-    <figcaption>Figure 2. Out-of-sample test MAPE (%) across all 8 models from 1 to 52 weeks. GBDTs lead at 1–12 weeks; MacroDrift stabilizes 39–52 weeks; the hybrid Ensemble wins consistently across all horizons.</figcaption>
+    <figcaption>Figure 2. Out-of-sample test MAPE (%) across all 8 models from 1 to 52 weeks. GBDTs are strong at 1–12 weeks; MacroDrift has the lowest error at 39–52 weeks; the hybrid Ensemble beats Persistence on all six horizons.</figcaption>
   </figure>
 
   <h3>7.2 Feature-Group Ablation Study (CatBoost Test MAPE %)</h3>
@@ -790,7 +790,7 @@ def build_html() -> str:
   <p><b>Baga AI</b> demonstrates a complete, rigorously validated ML system design for regional food price and inflation forecasting in Kazakhstan through 2027. Three headline findings stand out:</p>
   <div class="grid3">
     <div class="card"><b class="big">6 / 6 Horizons</b><span class="sm">Hybrid Ensemble beats Naive across all horizons (1w: {e1_mape:.2f}%, 4w: {e4_mape:.2f}%, 52w: {e52_mape:.2f}%, &minus;{e52_gain:.1f}% vs Naive; dir. acc. 63–73%).</span></div>
-    <div class="card"><b class="big">Horizon-Shift XAI</b><span class="sm">TreeSHAP &amp; ablation prove spatial arbitrage rules 1–4w (60.4%), seasonality leads 12–26w, and macro/FX drives 39–52w (40.9%).</span></div>
+    <div class="card"><b class="big">Horizon-Shift XAI</b><span class="sm">TreeSHAP shows spatial features lead at 1–4w (60.4% at 1w), price history at 12–26w, macro/FX at 39w (40.9%), and city/product effects at 52w (34.5%).</span></div>
     <div class="card"><b class="big">Actionable 2027</b><span class="sm">Baseline +{mean_basket_infl:.2f}% basket inflation (+{mean_loss_p50:,.0f} &#8376;/yr P50); combined FX+commodity shock pushes loss to +{s52['combined_severe_shock']['national_avg_annual_loss_kzt']:,.0f} &#8376;/yr.</span></div>
   </div>
   <p style="margin-top:8px;">All components—clean source code, versioned models, 42 automated tests, two executed Jupyter notebooks, FastAPI V2 backend, and an interactive Three.js web platform—are integrated and reproducible from the repository link on Page 2.</p>
